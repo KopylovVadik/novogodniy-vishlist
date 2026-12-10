@@ -27,32 +27,15 @@
   <div class="bg" aria-hidden="true"></div>
   <canvas id="snow" aria-hidden="true"></canvas>
 
-  <!-- Первый экран. Если есть музыка, это коробка с окошком, в котором плеер YouTube:
-       на iPhone звук включается только нажатием по самому плееру, поэтому ▶ в окошке
-       и открывает подарок. Если YouTube недоступен, показывается обычный подарок. -->
-  <section id="intro" class="intro" data-mode="wait">
-    <div class="present" id="present">
-      <span class="present-glow" aria-hidden="true"></span>
-      <div class="present-box">
-        <p class="intro-title present-title">Тебе подарок!</p>
-        <span class="present-bow" aria-hidden="true"><span class="bow"></span><span class="knot"></span></span>
-        <div class="present-window" id="presentWindow"><span class="present-loading">Загружаю музыку…</span></div>
-        <div class="present-below">
-          <p class="intro-hint">Нажми ▶ в окошке, чтобы открыть</p>
-          <button class="intro-skip" id="introSkip" type="button">или открыть без музыки</button>
-        </div>
-      </div>
+  <!-- Первый экран: подарок, по нажатию открывается вишлист -->
+  <section id="intro" class="intro" role="button" tabindex="0" aria-label="Открыть вишлист">
+    <div class="gift" id="gift">
+      <span class="burst" aria-hidden="true"></span>
+      <div class="gift-lid"><span class="bow"></span><span class="knot"></span></div>
+      <div class="gift-box"></div>
     </div>
-
-    <div class="classic" id="classic" role="button" tabindex="0" aria-label="Открыть вишлист">
-      <div class="gift" id="gift">
-        <span class="burst" aria-hidden="true"></span>
-        <div class="gift-lid"><span class="bow"></span><span class="knot"></span></div>
-        <div class="gift-box"></div>
-      </div>
-      <p class="intro-title">Тебе подарок!</p>
-      <p class="intro-hint">Нажми, чтобы открыть</p>
-    </div>
+    <p class="intro-title">Тебе подарок!</p>
+    <p class="intro-hint">Нажми, чтобы открыть</p>
   </section>
 
   <main class="page" id="page" aria-hidden="true">
@@ -64,34 +47,12 @@
       <p class="subtitle reveal" id="subtitle" style="--i:2">Если хочешь меня порадовать, вот несколько идей. Нажми на пункт, чтобы открыть ссылку 🎁</p>
     </header>
 
-    <!-- Сюда плеер переезжает из окошка подарка, не прерывая музыку -->
-    <section class="player-card" id="playerCard" hidden>
-      <div class="player-head reveal" style="--i:3">
-        <span class="player-disc" aria-hidden="true"></span>
-        <span class="player-meta">
-          <span class="player-label">Саундтрек</span>
-          <span class="player-title" id="playerTitle"></span>
-        </span>
-      </div>
-      <div class="player-frame"><div class="yt-wrap" id="ytWrap"><div id="ytPlayer"></div></div></div>
-      <p class="player-hint">Нажми ▶, чтобы включить музыку 🎶</p>
-    </section>
-
     <ul class="wishes" id="wishes"></ul>
 
     <footer class="footer">С наступающим! ✨</footer>
   </main>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite">
-    <span class="toast-icon" aria-hidden="true">♪</span>
-    <span class="toast-text" id="toastText"></span>
-  </div>
-
-  <button class="music paused" id="music" type="button" aria-label="Включить или выключить музыку">
-    <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-  </button>
 
   <script src="app.js" defer></script>
 </body>

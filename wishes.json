@@ -1,36 +1,67 @@
 {
   "title": "Мой новогодний вишлист",
   "subtitle": "Если хочешь меня порадовать, вот несколько идей. Нажми на пункт, чтобы открыть ссылку 🎁",
-  "musicTitle": "Brenda Lee — Rockin' Around the Christmas Tree",
-  "youtube": [
-    "https://www.youtube.com/watch?v=TFsZy9t-qDc",
-    "https://www.youtube.com/watch?v=DSHGd4lmLd4",
-    "https://www.youtube.com/watch?v=1qYz7rfgLWE"
-  ],
   "wishes": [
     {
-      "emoji": "📚",
-      "title": "Пример: интересная книга",
-      "note": "Замени этот пункт на своё желание",
-      "link": "https://example.com"
+      "section": "Ароматы"
     },
     {
-      "emoji": "🎧",
-      "title": "Пример: беспроводные наушники",
-      "note": "Можно добавить пояснение: цвет, размер, модель",
-      "price": "до 10 000 ₽",
-      "link": "https://example.com"
+      "emoji": "🍋",
+      "title": "Terre d'Hermès Eau Très Fraîche",
+      "note": "Hermès",
+      "link": "https://randewoo.ru/product/hermes-terre-d-hermes-eau-tres-fraiche"
     },
     {
-      "emoji": "☕️",
-      "title": "Пример: вкусный кофе в зёрнах",
-      "link": "https://example.com"
+      "emoji": "💙",
+      "title": "Bleu de Chanel Eau de Parfum",
+      "note": "Chanel",
+      "link": "https://randewoo.ru/product/chanel-bleu-de-chanel-eau-de-parfum"
     },
     {
-      "emoji": "🧣",
-      "title": "Пример: тёплый шарф",
-      "note": "Пункт без ссылки тоже можно, он просто не кликается",
-      "link": ""
+      "emoji": "🤍",
+      "title": "Égoïste Platinum",
+      "note": "Chanel",
+      "link": "https://randewoo.ru/product/chanel-egoiste-platinum"
+    },
+    {
+      "emoji": "🧭",
+      "title": "Explorer",
+      "note": "Montblanc",
+      "link": "https://randewoo.ru/product/montblanc-explorer"
+    },
+    {
+      "emoji": "🏔️",
+      "title": "Explorer Extreme",
+      "note": "Montblanc",
+      "link": "https://randewoo.ru/product/explorer-extreme"
+    },
+    {
+      "emoji": "❄️",
+      "title": "Terre d'Hermès Eau Givrée",
+      "note": "Hermès",
+      "link": "https://randewoo.ru/product/terre-d-hermes-eau-givree"
+    },
+    {
+      "section": "И ещё"
+    },
+    {
+      "emoji": "🌀",
+      "title": "Качественный фиджет-антистресс",
+      "note": "Можно выбрать на Bag&Wallet или найти аналог подешевле на Ozon или WB. Только не китайский ноунейм: смотри отзывы, чтобы был качественный",
+      "link": "https://www.bagandwallet.ru/"
+    },
+    {
+      "emoji": "💡",
+      "title": "Лампа для монитора Xiaomi",
+      "note": "Моя работает через раз. Новую лучше проверить при получении",
+      "link": "https://www.ozon.ru/search/?text=Xiaomi+Mi+Computer+Monitor+Light+Bar"
+    },
+    {
+      "emoji": "🛹",
+      "title": "Фингерборд Tech Deck",
+      "note": "Новые в упаковке бывают на Авито",
+      "price": "до 1 500 ₽",
+      "link": "https://www.avito.ru/rossiya?q=tech+deck"
     }
   ]
 }

@@ -151,8 +151,6 @@
   const ARROW_SVG =
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  let musicTitle = '';
-
   function span(className, text) {
     const el = document.createElement('span');
     el.className = className;
@@ -176,8 +174,6 @@
       document.title = `${data.title} 🎄`;
     }
     if (data.subtitle) $('#subtitle').textContent = data.subtitle;
-    if (data.musicTitle) musicTitle = data.musicTitle;
-    setupMusic(data.youtube);
 
     const list = $('#wishes');
     list.textContent = '';
@@ -192,6 +188,16 @@
     }
 
     wishes.forEach((wish, i) => {
+      // { "section": "Название" } — заголовок раздела списка
+      if (wish.section) {
+        const li = document.createElement('li');
+        li.className = 'wish wishes-section';
+        li.style.setProperty('--i', i);
+        li.textContent = wish.section;
+        list.appendChild(li);
+        return;
+      }
+
       const link = typeof wish.link === 'string' ? wish.link.trim() : '';
       const isLink = /^https?:\/\//i.test(link);
 
@@ -240,165 +246,12 @@
     }
   }
 
-  /* ================= Музыка (YouTube) и первый экран ================= */
-
-  const intro = $('#intro');
-  const musicBtn = $('#music');
-  const toast = $('#toast');
-  const playerCard = $('#playerCard');
-  const ytWrap = $('#ytWrap');
-
-  // Сколько ждать YouTube, прежде чем показать обычный подарок без музыки.
-  const READY_TIMEOUT = 10000;
-
-  let ytIds = [];
-  let ytIndex = 0;
-  let player = null;
-  let playerReady = false;
-  let lastState = -1;
-  let isPlaying = false;
-  let everPlayed = false;
-  let resumeOnReturn = false;
-  let opened = false;
-  let readyTimer = 0;
-
-  // present: коробка с плеером в окошке; classic: обычный подарок без музыки.
-  function setMode(mode) {
-    if (opened) return;
-    intro.dataset.mode = mode;
-    ytWrap.classList.toggle('floating', mode === 'present');
-  }
-
-  function parseYouTubeId(value) {
-    const s = String(value || '').trim();
-    if (/^[\w-]{11}$/.test(s)) return s;
-    const m = s.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
-    return m ? m[1] : null;
-  }
-
-  function showToast() {
-    if (!musicTitle) return;
-    $('#toastText').textContent = musicTitle;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 4500);
-  }
-
-  function disableMusic() {
-    clearTimeout(readyTimer);
-    setMode('classic');
-    playerCard.hidden = true;
-    musicBtn.classList.remove('visible');
-  }
-
-  function setupMusic(youtube) {
-    const list = (Array.isArray(youtube) ? youtube : [youtube]).map(parseYouTubeId).filter(Boolean);
-    if (!list.length) {
-      setMode('classic');
-      return;
-    }
-    ytIds = list;
-    $('#playerTitle').textContent = musicTitle || 'Новогодняя музыка';
-    playerCard.hidden = false;
-    setMode('present');
-
-    // YouTube не ответил: показываем обычный подарок. Если плеер всё же загрузится позже,
-    // его карточка появится над списком.
-    readyTimer = setTimeout(() => {
-      if (playerReady) return;
-      setMode('classic');
-      playerCard.hidden = true;
-    }, READY_TIMEOUT);
-
-    window.onYouTubeIframeAPIReady = createPlayer;
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    script.async = true;
-    script.onerror = disableMusic; // YouTube недоступен: страница работает без музыки
-    document.head.appendChild(script);
-  }
-
-  function createPlayer() {
-    player = new window.YT.Player('ytPlayer', {
-      host: 'https://www.youtube-nocookie.com',
-      videoId: ytIds[0],
-      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0 },
-      events: { onReady, onStateChange, onError },
-    });
-  }
-
-  function onReady() {
-    playerReady = true;
-    clearTimeout(readyTimer);
-    if (playerCard.hidden) {
-      playerCard.hidden = false;
-      if (opened) playerCard.classList.add('needs-tap');
-    }
-  }
-
-  function onStateChange(e) {
-    const S = window.YT.PlayerState;
-    lastState = e.data;
-
-    // Нажали ▶ в окошке подарка: музыка пошла, открываем подарок.
-    if ((e.data === S.BUFFERING || e.data === S.PLAYING) && !opened && intro.dataset.mode === 'present') {
-      openIntro();
-    }
-
-    if (e.data === S.PLAYING) {
-      isPlaying = true;
-      playerCard.classList.remove('needs-tap');
-      playerCard.classList.add('playing');
-      musicBtn.classList.add('visible');
-      musicBtn.classList.remove('paused');
-      if (!everPlayed) {
-        everPlayed = true;
-        showToast();
-      }
-    } else if (e.data === S.PAUSED || e.data === S.ENDED) {
-      isPlaying = false;
-      playerCard.classList.remove('playing');
-      musicBtn.classList.add('paused');
-      if (e.data === S.ENDED) {
-        // по кругу
-        player.seekTo(0, true);
-        player.playVideo();
-      }
-    }
-  }
-
-  // 100: видео удалено, 101/150: владелец запретил встраивание, 2/5: прочие ошибки.
-  function onError() {
-    if (ytIndex < ytIds.length - 1) {
-      ytIndex += 1;
-      player.cueVideoById(ytIds[ytIndex]);
-    } else {
-      disableMusic();
-    }
-  }
-
-  musicBtn.addEventListener('click', () => {
-    if (!playerReady) return;
-    if (isPlaying) player.pauseVideo();
-    else player.playVideo();
-  });
-
-  // Музыка затихает, когда друг ушёл по ссылке, и продолжается, когда он вернулся.
-  document.addEventListener('visibilitychange', () => {
-    if (!playerReady) return;
-    if (document.hidden) {
-      resumeOnReturn = isPlaying;
-      if (isPlaying) player.pauseVideo();
-    } else if (resumeOnReturn) {
-      resumeOnReturn = false;
-      player.playVideo();
-    }
-  });
-
   /* ================= Открытие подарка ================= */
 
-  function launchConfetti(rect) {
+  function launchConfetti() {
     if (reduceMotion) return;
     const host = $('#confetti');
+    const rect = $('#gift').getBoundingClientRect();
     host.style.left = `${rect.left + rect.width / 2}px`;
     host.style.top = `${rect.top + rect.height * 0.35}px`;
 
@@ -421,82 +274,36 @@
     setTimeout(() => { host.textContent = ''; }, 2000);
   }
 
-  // Плеер плавно переезжает из окошка в карточку. Сам iframe не пересоздаётся,
-  // меняется только его положение, поэтому музыка не прерывается.
-  function flyPlayerToCard() {
-    const from = ytWrap.getBoundingClientRect();
-    ytWrap.classList.remove('floating');
-    const to = ytWrap.getBoundingClientRect();
-    if (reduceMotion || !to.width || !to.height) return;
-
-    ytWrap.classList.add('flying');
-    ytWrap.style.transformOrigin = '0 0';
-    ytWrap.style.transform =
-      `translate(${from.left - to.left}px, ${from.top - to.top}px) ` +
-      `scale(${from.width / to.width}, ${from.height / to.height})`;
-    ytWrap.getBoundingClientRect(); // зафиксировать стартовое положение
-    ytWrap.style.transition = 'transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1)';
-    ytWrap.style.transform = '';
-
-    let finished = false;
-    const done = () => {
-      if (finished) return;
-      finished = true;
-      ytWrap.classList.remove('flying');
-      ytWrap.style.transition = '';
-      ytWrap.style.transformOrigin = '';
-    };
-    ytWrap.addEventListener('transitionend', done, { once: true });
-    setTimeout(done, 1300);
-  }
-
-  function openIntro() {
-    if (opened) return;
-    const mode = intro.dataset.mode;
-    opened = true;
-    clearTimeout(readyTimer);
-
-    const anchor = mode === 'present' ? $('#presentWindow') : $('#gift');
-    launchConfetti(anchor.getBoundingClientRect());
-    intro.classList.add('opening');
-
-    const reveal = () => {
-      document.body.classList.add('opened');
-      document.body.classList.remove('locked');
-      $('#page').removeAttribute('aria-hidden');
-      // открыли без музыки: подсказываем, где её включить
-      setTimeout(() => {
-        const S = window.YT && window.YT.PlayerState;
-        const busy = S && (lastState === S.BUFFERING || lastState === S.PLAYING);
-        if (!everPlayed && !busy && !playerCard.hidden) playerCard.classList.add('needs-tap');
-      }, 1500);
-    };
-
-    if (mode === 'present') {
-      reveal();
-      flyPlayerToCard();
-    } else {
-      ytWrap.classList.remove('floating');
-      setTimeout(reveal, 500);
-    }
-
-    setTimeout(() => {
-      intro.classList.add('hide');
-      intro.setAttribute('aria-hidden', 'true');
-    }, mode === 'present' ? 450 : 650);
-    setTimeout(() => intro.remove(), 1400);
-  }
-
   function initIntro() {
-    const classic = $('#classic');
-    classic.addEventListener('click', openIntro);
-    classic.addEventListener('keydown', (e) => {
+    const intro = $('#intro');
+    let opened = false;
+
+    const open = () => {
+      if (opened) return;
+      opened = true;
+
+      intro.classList.add('opening');
+      launchConfetti();
+
+      setTimeout(() => {
+        document.body.classList.add('opened');
+        document.body.classList.remove('locked');
+        $('#page').removeAttribute('aria-hidden');
+      }, 500);
+      setTimeout(() => {
+        intro.classList.add('hide');
+        intro.setAttribute('aria-hidden', 'true');
+      }, 650);
+      setTimeout(() => intro.remove(), 1400);
+    };
+
+    intro.addEventListener('click', open);
+    intro.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openIntro();
+        open();
       }
     });
-    $('#introSkip').addEventListener('click', openIntro);
   }
 
   initSnow();
