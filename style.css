@@ -386,6 +386,98 @@ body.opened .wish {
   to { opacity: 1; transform: none; }
 }
 
+/* ---------- Плеер YouTube ---------- */
+
+.player-card {
+  margin-top: 28px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(245, 212, 139, 0.28);
+  background:
+    linear-gradient(135deg, rgba(245, 212, 139, 0.1), rgba(255, 255, 255, 0.03)),
+    rgba(8, 16, 33, 0.62);
+  transition: border-color 0.4s;
+}
+
+.player-card[hidden] { display: none; }
+
+.player-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.player-disc {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--gold) 0 4px, #0d0d0f 5px 8px, #26262b 9px 10px, #0d0d0f 11px 13px, #222227 14px 15px, #0d0d0f 16px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  animation: spin 2.4s linear infinite;
+  animation-play-state: paused;
+}
+
+.player-card.playing .player-disc { animation-play-state: running; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.player-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.player-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* YouTube требует, чтобы плеер был не меньше 200×200 */
+.player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #000;
+}
+
+.player-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player-hint {
+  display: none;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--gold);
+}
+
+.player-card.needs-tap { border-color: rgba(245, 212, 139, 0.7); }
+.player-card.needs-tap .player-hint { display: block; animation: hint 2s ease-in-out infinite; }
+
 /* ---------- Список ---------- */
 
 .wishes {

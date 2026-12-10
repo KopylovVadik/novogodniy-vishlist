@@ -177,6 +177,7 @@
     }
     if (data.subtitle) $('#subtitle').textContent = data.subtitle;
     if (data.musicTitle) musicTitle = data.musicTitle;
+    if (data.youtube) setupMusic(data.youtube);
 
     const list = $('#wishes');
     list.textContent = '';
@@ -239,23 +240,28 @@
     }
   }
 
-  /* ================= Музыка ================= */
+  /* ================= Музыка (YouTube) ================= */
 
-  const audio = $('#audio');
   const musicBtn = $('#music');
   const toast = $('#toast');
-  let musicMissing = false;
+  const playerCard = $('#playerCard');
+
+  let ytIds = [];
+  let ytIndex = 0;
+  let player = null;
+  let playerReady = false;
+  let wantPlay = false;
+  let isPlaying = false;
+  let everPlayed = false;
   let resumeOnReturn = false;
+  let tapCheckTimer = 0;
 
-  const showMusicBtn = () => musicBtn.classList.add('visible');
-  const hideMusicBtn = () => musicBtn.classList.remove('visible');
-
-  audio.addEventListener('error', () => {
-    musicMissing = true;
-    hideMusicBtn();
-  });
-  audio.addEventListener('play', () => musicBtn.classList.remove('paused'));
-  audio.addEventListener('pause', () => musicBtn.classList.add('paused'));
+  function parseYouTubeId(value) {
+    const s = String(value || '').trim();
+    if (/^[\w-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+    return m ? m[1] : null;
+  }
 
   function showToast() {
     if (!musicTitle) return;
@@ -264,38 +270,120 @@
     setTimeout(() => toast.classList.remove('show'), 4500);
   }
 
-  // Вызывается прямо внутри обработчика нажатия: только так iOS разрешает звук.
-  function startMusic() {
-    if (musicMissing) return;
-    const p = audio.play();
-    if (!p || !p.then) return;
-    p.then(() => {
-      showMusicBtn();
-      showToast();
-    }).catch((err) => {
-      if (audio.error || (err && err.name === 'NotSupportedError')) {
-        musicMissing = true;
-        hideMusicBtn();
-      } else {
-        // браузер не дал включить звук сам: показываем кнопку, по ней сработает
-        showMusicBtn();
-      }
+  function hidePlayer() {
+    playerCard.hidden = true;
+    musicBtn.classList.remove('visible');
+  }
+
+  function setupMusic(youtube) {
+    const list = (Array.isArray(youtube) ? youtube : [youtube]).map(parseYouTubeId).filter(Boolean);
+    if (!list.length) return;
+    ytIds = list;
+    $('#playerTitle').textContent = musicTitle || 'Новогодняя музыка';
+    playerCard.hidden = false;
+
+    window.onYouTubeIframeAPIReady = createPlayer;
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = hidePlayer; // YouTube недоступен: страница работает без музыки
+    document.head.appendChild(script);
+  }
+
+  function createPlayer() {
+    player = new window.YT.Player('ytPlayer', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: ytIds[0],
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, fs: 0 },
+      events: { onReady, onStateChange, onError },
     });
   }
 
+  function onReady() {
+    playerReady = true;
+    if (wantPlay) tryPlay();
+  }
+
+  function onStateChange(e) {
+    const S = window.YT.PlayerState;
+    if (e.data === S.PLAYING) {
+      isPlaying = true;
+      clearTimeout(tapCheckTimer);
+      playerCard.classList.remove('needs-tap');
+      playerCard.classList.add('playing');
+      musicBtn.classList.add('visible');
+      musicBtn.classList.remove('paused');
+      if (!everPlayed) {
+        everPlayed = true;
+        showToast();
+      }
+    } else if (e.data === S.PAUSED || e.data === S.ENDED) {
+      isPlaying = false;
+      playerCard.classList.remove('playing');
+      musicBtn.classList.add('paused');
+      if (e.data === S.ENDED) {
+        // по кругу
+        player.seekTo(0, true);
+        player.playVideo();
+      }
+    }
+  }
+
+  // 100: видео удалено, 101/150: владелец запретил встраивание, 2/5: прочие ошибки
+  function onError() {
+    if (ytIndex < ytIds.length - 1) {
+      ytIndex += 1;
+      if (wantPlay) player.loadVideoById(ytIds[ytIndex]);
+      else player.cueVideoById(ytIds[ytIndex]);
+      if (wantPlay) scheduleTapCheck();
+    } else {
+      hidePlayer();
+    }
+  }
+
+  // Если звук так и не пошёл (обычно на iPhone), просим нажать ▶ в самом плеере.
+  function scheduleTapCheck() {
+    clearTimeout(tapCheckTimer);
+    tapCheckTimer = setTimeout(() => {
+      if (!isPlaying && !playerCard.hidden) playerCard.classList.add('needs-tap');
+    }, 1800);
+  }
+
+  function tryPlay() {
+    if (!playerReady) return;
+    try {
+      player.unMute();
+      player.setVolume(100);
+      player.playVideo();
+    } catch (err) {
+      console.error(err);
+    }
+    scheduleTapCheck();
+  }
+
+  // Вызывается при открытии подарка.
+  function startMusic() {
+    if (!ytIds.length) return;
+    wantPlay = true;
+    if (playerReady) tryPlay();
+    else scheduleTapCheck();
+  }
+
   musicBtn.addEventListener('click', () => {
-    if (audio.paused) audio.play().catch(() => {});
-    else audio.pause();
+    if (!playerReady) return;
+    if (isPlaying) player.pauseVideo();
+    else player.playVideo();
   });
 
   // Музыка затихает, когда друг ушёл по ссылке, и продолжается, когда он вернулся.
   document.addEventListener('visibilitychange', () => {
+    if (!playerReady) return;
     if (document.hidden) {
-      resumeOnReturn = !audio.paused;
-      if (resumeOnReturn) audio.pause();
+      resumeOnReturn = isPlaying;
+      if (isPlaying) player.pauseVideo();
     } else if (resumeOnReturn) {
       resumeOnReturn = false;
-      audio.play().catch(() => {});
+      player.playVideo();
     }
   });
 

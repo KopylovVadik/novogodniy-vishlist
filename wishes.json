@@ -2,6 +2,11 @@
   "title": "Мой новогодний вишлист",
   "subtitle": "Если хочешь меня порадовать, вот несколько идей. Нажми на пункт, чтобы открыть ссылку 🎁",
   "musicTitle": "Brenda Lee — Rockin' Around the Christmas Tree",
+  "youtube": [
+    "https://www.youtube.com/watch?v=TFsZy9t-qDc",
+    "https://www.youtube.com/watch?v=DSHGd4lmLd4",
+    "https://www.youtube.com/watch?v=1qYz7rfgLWE"
+  ],
   "wishes": [
     {
       "emoji": "📚",

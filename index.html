@@ -47,6 +47,19 @@
       <p class="subtitle reveal" id="subtitle" style="--i:2">Если хочешь меня порадовать, вот несколько идей. Нажми на пункт, чтобы открыть ссылку 🎁</p>
     </header>
 
+    <!-- Плеер YouTube: на iPhone видео можно запустить только нажатием по самому плееру -->
+    <section class="player-card reveal" id="playerCard" style="--i:3" hidden>
+      <div class="player-head">
+        <span class="player-disc" aria-hidden="true"></span>
+        <span class="player-meta">
+          <span class="player-label">Саундтрек</span>
+          <span class="player-title" id="playerTitle"></span>
+        </span>
+      </div>
+      <div class="player-frame"><div id="ytPlayer"></div></div>
+      <p class="player-hint">Нажми ▶, чтобы включить музыку 🎶</p>
+    </section>
+
     <ul class="wishes" id="wishes"></ul>
 
     <footer class="footer">С наступающим! ✨</footer>
@@ -62,8 +75,6 @@
   <button class="music paused" id="music" type="button" aria-label="Включить или выключить музыку">
     <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
   </button>
-
-  <audio id="audio" src="music.mp3" loop preload="auto" playsinline></audio>
 
   <script src="app.js" defer></script>
 </body>
